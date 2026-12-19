@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Q15 | Weather application</title>
+  <style>
+    body { font: 16px/1.5 system-ui, sans-serif; max-width: 720px; margin: 40px auto; padding: 0 20px; color: #17283e; }
+    h1 { color: #142e53; }
+    button { cursor: pointer; padding: 7px 12px; font: inherit; }
+    .options { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    pre { background: #eef3f9; padding: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+  <h1>Q15. Weather application</h1>
+  <p>Fetch the current temperature and show it alongside the city name.</p>
+  <button type="button" data-run>Run Q15</button>
+  
+  
+  <pre id="out15" aria-live="polite">Ready.</pre>
+  <script>
+const BASE = "https://jsonplaceholder.typicode.com";
+const $ = (id) => document.getElementById(id);
+
+async function getJSON(url) {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error("HTTP " + response.status);
+  return response.json();
+}
+
+function show(number, value) {
+  const text = typeof value === "string" ? value : JSON.stringify(value, null, 2);
+  $("out" + number).textContent = text;
+  console.log("Q" + number + ":", value);
+}
+// Q15: The name matches the coordinates used for the live request.
+async function q15() {
+  const city = "Bengaluru";
+  const data = await getJSON(
+    "https://api.open-meteo.com/v1/forecast?latitude=12.97&longitude=77.59&current=temperature_2m"
+  );
+  const temperature = data.current?.temperature_2m;
+  if (!Number.isFinite(temperature)) throw new Error("Temperature unavailable.");
+  show(15, city + ": " + temperature + " " + (data.current_units?.temperature_2m ?? "°C"));
+}
+
+document.querySelector("[data-run]").addEventListener("click", async event => {
+  const button = event.currentTarget;
+  button.disabled = true;
+  $("out15").textContent = "Running…";
+  try {
+    await q15();
+  } catch (error) {
+    show(15, "Error: " + error.message);
+  } finally {
+    button.disabled = false;
+  }
+});
+
+  </script>
+</body>
+</html>

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Q14 | Wikipedia search</title>
+  <style>
+    body { font: 16px/1.5 system-ui, sans-serif; max-width: 720px; margin: 40px auto; padding: 0 20px; color: #17283e; }
+    h1 { color: #142e53; }
+    button { cursor: pointer; padding: 7px 12px; font: inherit; }
+    .options { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    pre { background: #eef3f9; padding: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+  <h1>Q14. Wikipedia search</h1>
+  <p>Retrieve the first five results for Artificial Intelligence and log the page titles to the browser console.</p>
+  <button type="button" data-run>Run Q14</button>
+  
+  
+  <pre id="out14" aria-live="polite">Ready.</pre>
+  <script>
+const BASE = "https://jsonplaceholder.typicode.com";
+const $ = (id) => document.getElementById(id);
+
+async function getJSON(url) {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error("HTTP " + response.status);
+  return response.json();
+}
+
+function show(number, value) {
+  const text = typeof value === "string" ? value : JSON.stringify(value, null, 2);
+  $("out" + number).textContent = text;
+  console.log("Q" + number + ":", value);
+}
+// Q14: The console and the page both show the titles.
+async function q14() {
+  const params = new URLSearchParams({
+    action: "query", list: "search", srsearch: "Artificial Intelligence",
+    srlimit: "5", format: "json", origin: "*"
+  });
+  const data = await getJSON("https://en.wikipedia.org/w/api.php?" + params);
+  if (!Array.isArray(data.query?.search)) throw new Error("Missing Wikipedia search results.");
+  show(14, data.query.search.map(page => page.title));
+}
+
+document.querySelector("[data-run]").addEventListener("click", async event => {
+  const button = event.currentTarget;
+  button.disabled = true;
+  $("out14").textContent = "Running…";
+  try {
+    await q14();
+  } catch (error) {
+    show(14, "Error: " + error.message);
+  } finally {
+    button.disabled = false;
+  }
+});
+
+  </script>
+</body>
+</html>

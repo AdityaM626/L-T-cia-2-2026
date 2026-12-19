@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Q17 | Create answer buttons</title>
+  <style>
+    body { font: 16px/1.5 system-ui, sans-serif; max-width: 720px; margin: 40px auto; padding: 0 20px; color: #17283e; }
+    h1 { color: #142e53; }
+    button { cursor: pointer; padding: 7px 12px; font: inherit; }
+    .options { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    pre { background: #eef3f9; padding: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+  <h1>Q17. Create answer buttons</h1>
+  <p>Create four answer buttons from an array and append them to a div using document.createElement().</p>
+  <button type="button" data-run>Run Q17</button>
+  
+  <div id="options17" class="options"></div>
+  <pre id="out17" aria-live="polite">Ready.</pre>
+  <script>
+const $ = (id) => document.getElementById(id);
+
+function show(number, value) {
+  const text = typeof value === "string" ? value : JSON.stringify(value, null, 2);
+  $("out" + number).textContent = text;
+  console.log("Q" + number + ":", value);
+}
+// Q17: Reuse this DOM helper for the interactive exercises.
+function renderButtons(container, options, onSelect) {
+  container.replaceChildren();
+  options.forEach(option => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = option;
+    if (onSelect) button.addEventListener("click", () => onSelect(option));
+    container.appendChild(button);
+  });
+}
+function q17() {
+  renderButtons($("options17"), ["HTML", "CSS", "JavaScript", "SQL"],
+    option => show(17, "Selected: " + option));
+  show(17, "Four buttons generated. Click an option.");
+}
+
+document.querySelector("[data-run]").addEventListener("click", async event => {
+  const button = event.currentTarget;
+  button.disabled = true;
+  $("out17").textContent = "Running…";
+  try {
+    await q17();
+  } catch (error) {
+    show(17, "Error: " + error.message);
+  } finally {
+    button.disabled = false;
+  }
+});
+
+  </script>
+</body>
+</html>

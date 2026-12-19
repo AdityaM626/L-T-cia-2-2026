@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Q11 | Fetch API error handling</title>
+  <style>
+    body { font: 16px/1.5 system-ui, sans-serif; max-width: 720px; margin: 40px auto; padding: 0 20px; color: #17283e; }
+    h1 { color: #142e53; }
+    button { cursor: pointer; padding: 7px 12px; font: inherit; }
+    .options { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    pre { background: #eef3f9; padding: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+  <h1>Q11. Fetch API error handling</h1>
+  <p>Fetch user data, check response.ok, and display the JSON or an error.</p>
+  <button type="button" data-run>Run Q11</button>
+  
+  
+  <pre id="out11" aria-live="polite">Ready.</pre>
+  <script>
+const BASE = "https://jsonplaceholder.typicode.com";
+const $ = (id) => document.getElementById(id);
+
+async function getJSON(url) {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error("HTTP " + response.status);
+  return response.json();
+}
+
+function show(number, value) {
+  const text = typeof value === "string" ? value : JSON.stringify(value, null, 2);
+  $("out" + number).textContent = text;
+  console.log("Q" + number + ":", value);
+}
+// Q11: Validate the HTTP status before reading the JSON.
+async function q11() {
+  show(11, await getJSON(BASE + "/users"));
+}
+
+document.querySelector("[data-run]").addEventListener("click", async event => {
+  const button = event.currentTarget;
+  button.disabled = true;
+  $("out11").textContent = "Running…";
+  try {
+    await q11();
+  } catch (error) {
+    show(11, "Error: " + error.message);
+  } finally {
+    button.disabled = false;
+  }
+});
+
+  </script>
+</body>
+</html>

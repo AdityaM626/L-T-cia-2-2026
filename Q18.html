@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Q18 | Fisher-Yates shuffle</title>
+  <style>
+    body { font: 16px/1.5 system-ui, sans-serif; max-width: 720px; margin: 40px auto; padding: 0 20px; color: #17283e; }
+    h1 { color: #142e53; }
+    button { cursor: pointer; padding: 7px 12px; font: inherit; }
+    .options { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    pre { background: #eef3f9; padding: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+  <h1>Q18. Fisher-Yates shuffle</h1>
+  <p>Randomly rearrange an existing quiz array without making a new array.</p>
+  <button type="button" data-run>Run Q18</button>
+  
+  
+  <pre id="out18" aria-live="polite">Ready.</pre>
+  <script>
+const $ = (id) => document.getElementById(id);
+
+function show(number, value) {
+  const text = typeof value === "string" ? value : JSON.stringify(value, null, 2);
+  $("out" + number).textContent = text;
+  console.log("Q" + number + ":", value);
+}
+// Q18: Fisher–Yates swaps inside the original array.
+function shuffleInPlace(items) {
+  for (let i = items.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [items[i], items[j]] = [items[j], items[i]];
+  }
+  return items;
+}
+function q18() {
+  const questions = ["What is AJAX?", "What is JSON?", "What is an API?"];
+  const originalOrder = questions.join(" | ");
+  shuffleInPlace(questions);
+  show(18, "Before: " + originalOrder + "\nAfter: " + questions.join(" | "));
+}
+
+document.querySelector("[data-run]").addEventListener("click", async event => {
+  const button = event.currentTarget;
+  button.disabled = true;
+  $("out18").textContent = "Running…";
+  try {
+    await q18();
+  } catch (error) {
+    show(18, "Error: " + error.message);
+  } finally {
+    button.disabled = false;
+  }
+});
+
+  </script>
+</body>
+</html>

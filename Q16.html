@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Q16 | Filter JSON quiz data</title>
+  <style>
+    body { font: 16px/1.5 system-ui, sans-serif; max-width: 720px; margin: 40px auto; padding: 0 20px; color: #17283e; }
+    h1 { color: #142e53; }
+    button { cursor: pointer; padding: 7px 12px; font: inherit; }
+    .options { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    pre { background: #eef3f9; padding: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+  <h1>Q16. Filter JSON quiz data</h1>
+  <p>Display the text of quiz questions whose marks are greater than 1.</p>
+  <button type="button" data-run>Run Q16</button>
+  
+  
+  <pre id="out16" aria-live="polite">Ready.</pre>
+  <script>
+const $ = (id) => document.getElementById(id);
+
+function show(number, value) {
+  const text = typeof value === "string" ? value : JSON.stringify(value, null, 2);
+  $("out" + number).textContent = text;
+  console.log("Q" + number + ":", value);
+}
+// Q16:Filter by marks, then display only the question text.
+const quiz = [
+  { id: 1, question: "What is AJAX?", marks: 2 },
+  { id: 2, question: "What is JSON?", marks: 1 },
+  { id: 3, question: "What is API?", marks: 3 }
+];
+function q16() {
+  show(16, quiz.filter(item => item.marks > 1).map(item => item.question).join("\n"));
+}
+
+document.querySelector("[data-run]").addEventListener("click", async event => {
+  const button = event.currentTarget;
+  button.disabled = true;
+  $("out16").textContent = "Running…";
+  try {
+    await q16();
+  } catch (error) {
+    show(16, "Error: " + error.message);
+  } finally {
+    button.disabled = false;
+  }
+});
+
+  </script>
+</body>
+</html>

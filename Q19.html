@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Q19 | Quiz scoring</title>
+  <style>
+    body { font: 16px/1.5 system-ui, sans-serif; max-width: 720px; margin: 40px auto; padding: 0 20px; color: #17283e; }
+    h1 { color: #142e53; }
+    button { cursor: pointer; padding: 7px 12px; font: inherit; }
+    .options { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    pre { background: #eef3f9; padding: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+  <h1>Q19. Quiz scoring</h1>
+  <p>Award 2 marks for a correct answer and 0 for an incorrect answer. Update the score immediately.</p>
+  <button type="button" data-run>Run Q19</button>
+  <p>What is 2 + 2?</p>
+  <div id="options19" class="options"></div>
+  <pre id="out19" aria-live="polite">Ready.</pre>
+  <script>
+const $ = (id) => document.getElementById(id);
+
+function show(number, value) {
+  const text = typeof value === "string" ? value : JSON.stringify(value, null, 2);
+  $("out" + number).textContent = text;
+  console.log("Q" + number + ":", value);
+}
+function renderButtons(container, options, onSelect) {
+  container.replaceChildren();
+  options.forEach(option => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = option;
+    if (onSelect) button.addEventListener("click", () => onSelect(option));
+    container.appendChild(button);
+  });
+}
+function disableOptions(container) {
+  container.querySelectorAll("button").forEach(button => button.disabled = true);
+}
+
+
+// Q19: Correct = 2; incorrect = 0; update immediately.
+function q19() {
+  const container = $("options19");
+  let score = 0;
+  show(19, "Score: 0");
+  renderButtons(container, ["2", "3", "4", "5"], answer => {
+    if (answer === "4") score += 2;
+    disableOptions(container);
+    show(19, "Score: " + score);
+  });
+}
+
+document.querySelector("[data-run]").addEventListener("click", async event => {
+  const button = event.currentTarget;
+  button.disabled = true;
+  $("out19").textContent = "Running…";
+  try {
+    await q19();
+  } catch (error) {
+    show(19, "Error: " + error.message);
+  } finally {
+    button.disabled = false;
+  }
+});
+
+  </script>
+</body>
+</html>

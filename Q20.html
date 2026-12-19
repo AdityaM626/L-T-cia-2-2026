@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Q20 | Integrated quiz</title>
+  <style>
+    body { font: 16px/1.5 system-ui, sans-serif; max-width: 720px; margin: 40px auto; padding: 0 20px; color: #17283e; }
+    h1 { color: #142e53; }
+    button { cursor: pointer; padding: 7px 12px; font: inherit; }
+    .options { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    pre { background: #eef3f9; padding: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+  <h1>Q20. Integrated quiz</h1>
+  <p>Store three questions in JSON, randomly select one, show its four options, and update the score after answering.</p>
+  <button type="button" data-run>Draw a question</button>
+  <p id="question20"></p>
+  <div id="options20" class="options"></div>
+  <pre id="out20" aria-live="polite">Ready.</pre>
+  <script>
+const $ = (id) => document.getElementById(id);
+
+function show(number, value) {
+  const text = typeof value === "string" ? value : JSON.stringify(value, null, 2);
+  $("out" + number).textContent = text;
+  console.log("Q" + number + ":", value);
+}
+function renderButtons(container, options, onSelect) {
+  container.replaceChildren();
+  options.forEach(option => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = option;
+    if (onSelect) button.addEventListener("click", () => onSelect(option));
+    container.appendChild(button);
+  });
+}
+function disableOptions(container) {
+  container.querySelectorAll("button").forEach(button => button.disabled = true);
+}
+
+
+// Q20: Three questions stored as JSON, parsed into an array.
+const questionBank = JSON.parse(`[
+  {"question":"What does JSON stand for?","options":["JavaScript Object Notation","Java Source Object Network","Java Standard Object Notation","Joined Script Output Name"],"answer":"JavaScript Object Notation"},
+  {"question":"Which HTTP code means Not Found?","options":["200","201","404","500"],"answer":"404"},
+  {"question":"Which method creates an HTML element?","options":["querySelector","createElement","appendChild","getElementById"],"answer":"createElement"}
+]`);
+
+let total = 0;
+function q20() {
+  const item = questionBank[Math.floor(Math.random() * questionBank.length)];
+  const container = $("options20");
+  $("question20").textContent = item.question;
+  show(20, "Total score: " + total);
+  renderButtons(container, item.options, answer => {
+    const correct = answer === item.answer;
+    if (correct) total += 2;
+    disableOptions(container);
+    show(20, (correct ? "Correct!" : "Incorrect. Answer: " + item.answer) + "\nTotal score: " + total);
+  });
+}
+
+document.querySelector("[data-run]").addEventListener("click", async event => {
+  const button = event.currentTarget;
+  button.disabled = true;
+  $("out20").textContent = "Running…";
+  try {
+    await q20();
+  } catch (error) {
+    show(20, "Error: " + error.message);
+  } finally {
+    button.disabled = false;
+  }
+});
+
+  </script>
+</body>
+</html>
